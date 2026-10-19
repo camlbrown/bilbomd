@@ -91,7 +91,12 @@ worker:
     # Immutable tag (NOT :latest). :latest + IfNotPresent silently won't re-pull a
     # rebuilt image (the node keeps the cached digest); a distinct tag guarantees
     # the new image is pulled and leaves the old :latest intact for rollback.
-    # updated-carbonara-20260928 = 20260927 + fix spawn E2BIG in reconstruction:
+    # updated-carbonara-20260929 = 20260928 + results-metrics fix: per-model
+    # RMSD/TM-to-original now computed for ALL predictions (was bounded by the
+    # pairwise cap, so with one-per-run's 60 models the last ~20 showed '-' in the
+    # table); pairwise O(n^2) matrix cap default 40 -> 64 (covers a 20x3 mixture).
+    # carbonara_results.py only, over 20260928.
+    # 20260928 = 20260927 + fix spawn E2BIG in reconstruction:
     # one-per-run on a large mixture (20 reps x 3 species = 60 models) built the
     # backmap loop as a single inline `bash -lc` arg (~130 KB) that exceeded the
     # OS arg limit -> spawn E2BIG -> job failed after the ~10 h fit and BullMQ

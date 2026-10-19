@@ -14,7 +14,7 @@ Run inside the Carbonara container (fittingAnalysis + MDTraj + pyFoXS live at
 Usage:
     python carbonara_results.py --results-dir /job/results
         [--carbonara-root /opt/carbonara] [--original /job/model.cif]
-        [--saxs /job/saxs.dat] [--chi2-threshold 2.5] [--max-pairwise 40]
+        [--saxs /job/saxs.dat] [--chi2-threshold 2.5] [--max-pairwise 64]
         [--foxs-cmd pyfoxs] [--out /job/results/analysis.json]
 
 Every section is computed defensively: a failure in one (e.g. metrics needing
@@ -301,8 +301,11 @@ def main() -> None:
     ap.add_argument('--original', default=None, help='Original structure (pdb/cif) for Rg')
     ap.add_argument('--saxs', default=None, help='Experimental SAXS .dat for the best-model FoXS curve')
     ap.add_argument('--chi2-threshold', type=float, default=2.5)
-    ap.add_argument('--max-pairwise', type=int, default=40,
-                    help='Cap predictions used for pairwise metrics (O(n^2))')
+    ap.add_argument('--max-pairwise', type=int, default=64,
+                    help='Cap predictions used for the O(n^2) pairwise '
+                         'model-to-model matrix (per-model RMSD/TM to original are '
+                         'computed for ALL predictions regardless). Default 64 '
+                         'covers a 20-fit x 3-species mixture (60 models).')
     ap.add_argument('--foxs-cmd', default='pyfoxs')
     ap.add_argument('--max_q', type=float, default=0.2)
     ap.add_argument('--out', default=None)
@@ -354,21 +357,16 @@ def main() -> None:
         # --- structural variation: pairwise + vs original (capped) ---
         rmsd_pairwise = tm_pairwise = []
         rmsd_vs_orig = tm_vs_orig = []
-        capped = aa_paths[: args.max_pairwise]
-        if len(capped) < len(aa_paths):
-            warnings.append(
-                f'Pairwise metrics capped at {args.max_pairwise} of {len(aa_paths)} predictions.')
-        if len(capped) >= 2:
-            try:
-                pw = fa.pairwise_structure_metrics(capped, fa.compare_structures_vals)
-                rmsd_pairwise = [r['rmsd'] for r in pw]
-                tm_pairwise = [r['tm'] for r in pw]
-            except Exception as e:  # noqa: BLE001
-                warnings.append(f'Pairwise metrics failed: {e}')
-        if capped:
+
+        # Per-model "RMSD/TM to original" is O(N) (each model is compared only to the
+        # Carbonara coordinate file(s)), so compute it for ALL predictions — every row
+        # of the predictions table should show these columns. Previously this reused
+        # the pairwise cap, so with one-per-run producing many models (e.g. 60 for a
+        # 20-fit x 3-species mixture) the models beyond max_pairwise showed '—'.
+        if aa_paths:
             try:
                 vo = fa.structure_metrics_vs_carbonara(
-                    pdb_files=capped, carbonara_dir=str(scenario_dir),
+                    pdb_files=aa_paths, carbonara_dir=str(scenario_dir),
                     compare_func=fa.compare_structures_vals_carbonara)
                 rmsd_vs_orig = [r['rmsd'] for r in vo]
                 tm_vs_orig = [r['tm'] for r in vo]
@@ -381,6 +379,22 @@ def main() -> None:
                         p['tm_to_original'] = r['tm']
             except Exception as e:  # noqa: BLE001
                 warnings.append(f'vs-original metrics failed: {e}')
+
+        # Pairwise model-to-model metrics are O(N^2); keep them capped so a large
+        # prediction set does not blow up runtime. Only this matrix is capped now.
+        pw_set = aa_paths[: args.max_pairwise]
+        if len(pw_set) < len(aa_paths):
+            warnings.append(
+                f'Pairwise (model-to-model) metrics capped at {args.max_pairwise} of '
+                f'{len(aa_paths)} predictions; per-model RMSD/TM to original are '
+                f'computed for all.')
+        if len(pw_set) >= 2:
+            try:
+                pw = fa.pairwise_structure_metrics(pw_set, fa.compare_structures_vals)
+                rmsd_pairwise = [r['rmsd'] for r in pw]
+                tm_pairwise = [r['tm'] for r in pw]
+            except Exception as e:  # noqa: BLE001
+                warnings.append(f'Pairwise metrics failed: {e}')
 
         payload['histograms'] = {
             'rmsd': {'pairwise': rmsd_pairwise, 'vs_original': rmsd_vs_orig},
