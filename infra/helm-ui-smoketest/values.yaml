@@ -23,9 +23,11 @@ uploads:
 ui:
   image:
     repository: gitlab.diamond.ac.uk:5050/kri42825/bilbomd/bilbomd-ui
-    # updated-carbonara: re-base (614d099) + G/E(a)/D + E(b) flexible disulfides +
-    # F breaklink + the interactive Guinier/PDBFixer UI + 6 hardening rounds.
-    tag: updated-carbonara-20260921
+    # updated-carbonara-20261027 = + feature F (breaklink) is now a user-facing
+    # opt-in toggle in the Carbonara form's "Advanced settings" (default OFF),
+    # below PAE / above Distance constraints. UI static bundle rebuilt.
+    # (base 20260921 = re-base 614d099 + G/E(a)/D/E(b)/F + Guinier/PDBFixer UI.)
+    tag: updated-carbonara-20261027
     pullPolicy: Always
   containerPort: 80
   service:
@@ -39,9 +41,10 @@ ui:
 backend:
   image:
     repository: gitlab.diamond.ac.uk:5050/kri42825/bilbomd/bilbomd-backend
-    # updated-carbonara: G/E(a)/D/E(b)/F controllers + validation (numeric bounds,
-    # upload size limit, mixture layout) + schema.
-    tag: updated-carbonara-20260921
+    # updated-carbonara-20261027 = + split_long_linkers (feature F) in the job
+    # schema/validation/controller + the mongodb-schema field, so the opt-in
+    # toggle persists and flows to the worker. (base 20260921.)
+    tag: updated-carbonara-20261027
     pullPolicy: Always
   containerPort: 3500
   # The UI's nginx proxies /api to `backend:3500`, so this Service MUST be `backend`.
@@ -91,6 +94,11 @@ worker:
     # Immutable tag (NOT :latest). :latest + IfNotPresent silently won't re-pull a
     # rebuilt image (the node keeps the cached digest); a distinct tag guarantees
     # the new image is pulled and leaves the old :latest intact for rollback.
+    # updated-carbonara-20261027 = 20260929 + feature F (breaklink) is now an
+    # opt-in job parameter (split_long_linkers): the runner passes
+    # --split_long_linkers / --no-split_long_linkers to setup per the UI toggle
+    # (default OFF). + the mongodb-schema field so it reads from Mongo. Worker
+    # dist + runner wrapper + mongodb-schema over 20260929.
     # updated-carbonara-20260929 = 20260928 + results-metrics fix: per-model
     # RMSD/TM-to-original now computed for ALL predictions (was bounded by the
     # pairwise cap, so with one-per-run's 60 models the last ~20 showed '-' in the
@@ -110,7 +118,7 @@ worker:
     # (deep k8s paths aborted -> all linkers kept). 20260925 = + autoflex-preview
     # --no-split_long_linkers (feature F is fit-time only). 20260921 = re-base
     # (614d099) + G/E(a)/D/E(b)/F + 6 hardening rounds. chi2fix mixture-χ² + PAE.
-    tag: updated-carbonara-20260927
+    tag: updated-carbonara-20261027
     # IfNotPresent, NOT Always: this image is ~23 GB — we don't want to re-pull it on
     # every restart. First schedule on a node pulls the new tag once (several minutes).
     pullPolicy: IfNotPresent

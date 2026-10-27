@@ -386,7 +386,9 @@ const bilboMdCarbonaraJobSchema = new Schema<IBilboMDCarbonaraJob>({
   // Feature D (opt-in): Guinier low-q trim of the SAXS before setup.
   guinier_trim: { type: Boolean, default: false },
   // Feature E(b) (opt-in): flexible disulfides (hold S-S bonds as constraints).
-  flexible_disulfides: { type: Boolean, default: false }
+  flexible_disulfides: { type: Boolean, default: false },
+  // Feature F (opt-in): split long disordered linkers (breaklink). Default off.
+  split_long_linkers: { type: Boolean, default: false }
 })
 
 // AutoMD-SAXS: explicit-solvent OpenMM refinement run by the external

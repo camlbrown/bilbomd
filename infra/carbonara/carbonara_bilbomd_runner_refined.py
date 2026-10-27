@@ -758,6 +758,15 @@ def build_setup_command(
     if params.get("pairedQ", False):
         cmd.append("--pairedQ")
 
+    # Feature F (opt-in): split long disordered linkers (breaklink). The setup
+    # script defaults this ON, so we ALWAYS pass an explicit flag reflecting the
+    # job's choice (default off when the parameter is absent). This makes F a
+    # user-controlled toggle rather than silently-on.
+    if bool(params.get("split_long_linkers", False)):
+        cmd.append("--split_long_linkers")
+    else:
+        cmd.append("--no-split_long_linkers")
+
     if params.get("alphaFoldFlex", False):
         cmd.append("--alphaFoldFlex")
         pae = params.get("pae") or params.get("pae_file")

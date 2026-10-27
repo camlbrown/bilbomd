@@ -148,6 +148,8 @@ export const carbonaraJobSchema = yup.object({
   guinier_trim: yup.boolean().optional(),
   // Feature E(b) (opt-in): flexible disulfides.
   flexible_disulfides: yup.boolean().optional(),
+  // Feature F (opt-in): split long disordered linkers (breaklink).
+  split_long_linkers: yup.boolean().optional(),
   pae_flex_threshold: yup
     .number()
     .typeError('pae_flex_threshold must be a number')

@@ -287,6 +287,8 @@ const handleBilboMDCarbonaraJob = async (
       guinier_trim: toBoolean(req.body.guinier_trim),
       // Feature E(b) (opt-in): flexible disulfides (hold S-S as constraints).
       flexible_disulfides: toBoolean(req.body.flexible_disulfides),
+      // Feature F (opt-in): split long disordered linkers (breaklink).
+      split_long_linkers: toBoolean(req.body.split_long_linkers),
       status: 'Submitted',
       time_submitted: new Date(),
       steps,

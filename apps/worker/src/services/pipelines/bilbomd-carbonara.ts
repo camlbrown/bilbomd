@@ -131,6 +131,8 @@ const processBilboMDCarbonaraJob = async (MQjob: BullMQJob) => {
       // Feature D (opt-in): Guinier low-q trim
       guinierTrim: foundJob.guinier_trim,
       flexibleDisulfides: foundJob.flexible_disulfides,
+      // Feature F (opt-in): split long disordered linkers (breaklink).
+      splitLongLinkers: foundJob.split_long_linkers,
       jobMount
     })
     const jobJsonPath = path.join(workDir, 'job.json')

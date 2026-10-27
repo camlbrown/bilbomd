@@ -45,6 +45,9 @@ interface IBilboMDCarbonaraJob extends IJob {
   // linkers to flex while holding each S-S bond as a distance constraint during
   // fitting. Default off (rigid).
   flexible_disulfides?: boolean
+  // Feature F (opt-in): split long disordered linkers with short pseudo-helix
+  // separators to aid Monte-Carlo sampling (breaklink). Default off.
+  split_long_linkers?: boolean
 }
 
 export { IBilboMDCarbonaraJob }

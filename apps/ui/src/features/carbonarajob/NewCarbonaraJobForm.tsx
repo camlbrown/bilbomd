@@ -93,6 +93,8 @@ interface CarbonaraJobFormValues {
   guinier_trim: boolean
   // Feature E(b) (opt-in): flexible disulfides.
   flexible_disulfides: boolean
+  // Feature F (opt-in): split long disordered linkers (breaklink).
+  split_long_linkers: boolean
   pae_file: string
   alphafold_flex: boolean
   pae_flex_threshold: number
@@ -690,6 +692,7 @@ const NewCarbonaraJobForm = () => {
     fix_missing_residues: false,
     guinier_trim: false,
     flexible_disulfides: false,
+    split_long_linkers: false,
     pae_file: '',
     alphafold_flex: false,
     pae_flex_threshold: 16,
@@ -734,6 +737,7 @@ const NewCarbonaraJobForm = () => {
     form.append('fix_missing_residues', values.fix_missing_residues.toString())
     form.append('guinier_trim', values.guinier_trim.toString())
     form.append('flexible_disulfides', values.flexible_disulfides.toString())
+    form.append('split_long_linkers', values.split_long_linkers.toString())
     if (isMixture) {
       const effectiveMixtureN =
         extraStructures.length > 0
@@ -2001,6 +2005,77 @@ const NewCarbonaraJobForm = () => {
                       )}
                     </Box>
                   </Box>
+                  {/* ── sub-block: Advanced settings ──
+                      No top divider (flows on from the PAE aid) and header sized
+                      to match the other Flexibility sub-headers (subtitle2/600). */}
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ fontWeight: 600, mt: 2, mb: 1 }}
+                  >
+                    Advanced settings
+                  </Typography>
+
+                  {/* Feature F (opt-in): breaklink — split long disordered
+                      linkers with short pseudo-helix separators to aid sampling.
+                      Default off; the user opts in here. Flows to the fit as
+                      parameters.split_long_linkers (setup --split_long_linkers). */}
+                  <Box
+                    sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}
+                  >
+                    <Field name="split_long_linkers">
+                      {({
+                        field
+                      }: {
+                        field: {
+                          name: string
+                          value: boolean
+                          onChange: (
+                            e: React.ChangeEvent<HTMLInputElement>
+                          ) => void
+                        }
+                      }) => (
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value}
+                              onChange={field.onChange}
+                              name={field.name}
+                              disabled={isSubmitting}
+                              slotProps={{
+                                input: {
+                                  'aria-label': 'split-long-linkers-checkbox'
+                                }
+                              }}
+                            />
+                          }
+                          label="Split long flexible linkers (breaklink)"
+                        />
+                      )}
+                    </Field>
+                    <Tooltip
+                      arrow
+                      title={
+                        'When a flexible linker is longer than ~15 residues, ' +
+                        'Carbonara can break it into shorter flexible segments ' +
+                        'joined by short rigid pseudo-helix separators ' +
+                        '(“breaklink”). This gives the fitter more, smaller hinge ' +
+                        'points, which can help it explore the shapes of very long ' +
+                        'disordered linkers that are hard to sample as a single ' +
+                        'piece. Off by default: the whole linker flexes as one ' +
+                        'unit. Consider turning it on if your structure has long ' +
+                        'disordered linkers (roughly >20 residues) and the fit ' +
+                        'seems to under-sample their motion. Note: the extra ' +
+                        'freedom lets regions pack more compactly, so check the ' +
+                        'output structures for steric clashes.'
+                      }
+                    >
+                      <InfoOutlinedIcon
+                        fontSize="small"
+                        sx={{ color: 'text.secondary', cursor: 'help' }}
+                      />
+                    </Tooltip>
+                  </Box>
+
                   {/* ── sub-block: Distance constraints ── */}
                   <Typography
                     variant="subtitle1"

@@ -44,6 +44,10 @@ export interface CarbonaraJobParameters {
   guinier_trim?: boolean
   // Feature E(b) (opt-in): flexible disulfides (hold S-S bonds as constraints).
   flexible_disulfides?: boolean
+  // Feature F (opt-in): split long disordered linkers (breaklink). Emitted as an
+  // explicit boolean (unlike the emit-only-when-true opt-ins) because the setup
+  // default is ON — the runner must know the user's choice to pass the right flag.
+  split_long_linkers?: boolean
 }
 
 export interface CarbonaraJobJson {
@@ -95,6 +99,9 @@ export interface BuildCarbonaraJobJsonOptions {
   guinierTrim?: boolean
   // Feature E(b) (opt-in): flexible disulfides. Emits parameters.flexible_disulfides.
   flexibleDisulfides?: boolean
+  // Feature F (opt-in): split long disordered linkers (breaklink). Emits
+  // parameters.split_long_linkers (explicit boolean; default off / opt-in).
+  splitLongLinkers?: boolean
   // In-container prefix for the job dir. Defaults to CARBONARA_JOB_MOUNT ('/job')
   // for podman mode (bind mount). In inprocess/k8s mode there is no bind mount, so
   // the caller passes the REAL host job dir here and every emitted path is absolute
@@ -186,6 +193,12 @@ export const buildCarbonaraJobJson = (
   if (opts.flexibleDisulfides === true) {
     baseParameters.flexible_disulfides = true
   }
+
+  // Feature F (opt-in): split long disordered linkers (breaklink). Emit as an
+  // EXPLICIT boolean (true or false) so the runner always knows the choice — the
+  // setup script's own default is ON, so absence would silently re-enable it.
+  // Default off (opt-in): the user turns it on in the advanced settings panel.
+  baseParameters.split_long_linkers = opts.splitLongLinkers === true
 
   const jobJson: CarbonaraJobJson = {
     job_name: opts.jobName,

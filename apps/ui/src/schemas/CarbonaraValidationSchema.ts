@@ -106,6 +106,8 @@ export const bilbomdCarbonaraJobSchema = object().shape({
   guinier_trim: boolean().optional(),
   // Feature E(b) (opt-in): flexible disulfides.
   flexible_disulfides: boolean().optional(),
+  // Feature F (opt-in): split long disordered linkers (breaklink).
+  split_long_linkers: boolean().optional(),
   pae_flex_threshold: number()
     .typeError('PAE flexibility threshold must be a number')
     .min(0, 'PAE flexibility threshold must be >= 0')
