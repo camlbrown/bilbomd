@@ -4,6 +4,10 @@ Day-to-day operation and failure recovery for the BilboMD Carbonara stack on B21
 assume namespace `b21-beamline`, release `bilbomd-ui`. Read-only diagnostics are safe;
 destructive steps are marked ⚠.
 
+**If something is broken right now**, skip to §2 (Failure playbooks) and find the symptom
+that matches — each has a short diagnose-then-fix recipe. §1 explains where to look in the
+first place; §3 onward covers routine upkeep.
+
 ---
 
 ## 1. Observability — where to look

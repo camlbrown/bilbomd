@@ -4,6 +4,10 @@ For scientists running Carbonara jobs through the BilboMD UI. Covers the support
 workflows, inputs, options, outputs and how to read the results. (AutoMD-SAXS is not
 covered as a Kubernetes workflow — it is not deployed there.)
 
+You don't need to know anything about the underlying software to use it — this guide
+assumes only that you have a structure and a SAXS curve and want to fit them. If you get
+stuck, the "Common errors" table near the end lists the usual culprits and what to do.
+
 ---
 
 ## 1. Access & login

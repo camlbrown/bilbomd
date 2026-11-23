@@ -12,6 +12,10 @@ redeploy and extend the software **without** relying on its original developer.
 British English throughout. Facts are marked **[FACT]** (verified in code/cluster),
 **[CLUSTER]** (last-observed, re-verify), **[DECISION]** (needs B21/IT) or **[REC]**.
 
+**New here?** Read this page first — it's a ~5-minute overview — then jump to whichever
+guide matches what you need to do (§6 at the bottom points you to the right one). Each doc
+is self-contained and cross-links the others, so you don't have to read them in order.
+
 ---
 
 ## Document index
