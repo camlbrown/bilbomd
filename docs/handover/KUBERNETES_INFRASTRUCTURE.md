@@ -110,6 +110,73 @@ and schedule. Until then, treat the deployment as **stateless/disposable** for D
 The uploads PVC is RWX netapp and is retained across `helm uninstall`; back it up per B21's
 netapp policy. **Backup ownership is unassigned — a B21 decision.**
 
+> The original developers are **not** making this change. The step-by-step below is
+> provided so a future B21 maintainer can do it when ready. It is a **proposed, untested**
+> procedure — validate in a test namespace first.
+
+### 5a. Future: give MongoDB persistent storage (for a B21 maintainer)
+
+MongoDB currently mounts an `emptyDir` at `/data/db` (see
+`infra/helm-ui-smoketest/templates/mongo.yaml`, the `volumes: - name: data / emptyDir: {}`
+block). To persist it, back it with a PVC on the `netapp` storageClass — exactly like the
+existing `bilbomd-uploads` claim (`templates/uploads-pvc.yaml`).
+
+1. **Add a PVC template** `templates/mongo-pvc.yaml` (mirror `uploads-pvc.yaml`; keep
+   `helm.sh/resource-policy: keep` so `helm uninstall` never wipes the DB). Mongo needs
+   `ReadWriteOnce` (single writer), e.g.:
+   ```yaml
+   apiVersion: v1
+   kind: PersistentVolumeClaim
+   metadata:
+     name: bilbomd-mongo-data
+     annotations: { helm.sh/resource-policy: keep }
+   spec:
+     accessModes: [ReadWriteOnce]
+     storageClassName: netapp
+     resources: { requests: { storage: 10Gi } }   # size per expected job/user volume
+   ```
+2. **Point Mongo at it** — in `templates/mongo.yaml`, replace the `emptyDir: {}` volume with:
+   ```yaml
+   volumes:
+     - name: data
+       persistentVolumeClaim:
+         claimName: bilbomd-mongo-data
+   ```
+   (optionally parameterise via `values.yaml`, mirroring the `uploads:` block).
+3. **Apply carefully — this replaces the DB volume (existing in-pod data is lost on
+   cutover):** take a dump first if the current data matters (§5b), then
+   `helm upgrade bilbomd-ui . -n b21-beamline --set …` and `kubectl rollout status
+   deploy/bilbomd-mongo`. Restore the dump into the new volume if needed.
+4. **Check the namespace quota** has PVC + storage headroom
+   (`b21-beamline-quota`: 23/50 PVCs, 42648Mi/500Gi used — §6).
+
+Redis (BullMQ broker) can be left ephemeral: the queue is reconstructable from pending
+Mongo `Job` records, so Redis persistence is optional. If desired, add a PVC the same way
+and mount it at `/data` (the Redis Deployment currently has no volume at all).
+
+### 5b. Future: back up MongoDB + the uploads PVC
+
+**MongoDB dump/restore** (works regardless of emptyDir vs PVC):
+```bash
+# dump (reads creds from the running pod's env)
+kubectl -n b21-beamline exec deploy/bilbomd-mongo -- sh -c \
+  'mongodump --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+   --authenticationDatabase admin --archive' > bilbomd-mongo-$(date +%F).archive
+# restore
+kubectl -n b21-beamline exec -i deploy/bilbomd-mongo -- sh -c \
+  'mongorestore --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
+   --authenticationDatabase admin --drop --archive' < bilbomd-mongo-<date>.archive
+```
+Automate by running the dump from a small k8s `CronJob` writing to the uploads PVC or an
+external store. **Store dumps off-cluster** so they survive a namespace loss.
+
+**Uploads PVC** (`bilbomd-uploads`, netapp RWX): back up per Diamond's netapp
+snapshot/backup policy, or copy out with
+`kubectl cp b21-beamline/<worker-pod>:/bilbomd/uploads ./uploads-backup`.
+
+**[DECISION]** who owns the backup schedule + a tested restore (tracked as D4/D7/T1 in
+[`KNOWN_ISSUES_AND_DECISIONS.md`](KNOWN_ISSUES_AND_DECISIONS.md)).
+
 ---
 
 ## 6. Namespace quota & limits (verified, shared)

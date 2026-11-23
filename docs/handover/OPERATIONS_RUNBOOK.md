@@ -106,8 +106,10 @@ credentials), then re-run the intended command.
 | MongoDB (users, job records) | **emptyDir — not persisted** (T1) | Move to a PVC, then schedule `mongodump`; until then it is disposable |
 | Redis / BullMQ state | **emptyDir** | Ephemeral by design; queue is reconstructable from pending Mongo jobs |
 
-Recommended once Mongo is on a PVC: periodic `kubectl exec deploy/bilbomd-mongo -- mongodump`
-to the uploads PVC or an external store; document the restore steps and **test them**.
+**Step-by-step instructions** for a future maintainer to (a) give MongoDB persistent
+storage and (b) back up Mongo + the uploads PVC are in
+[`KUBERNETES_INFRASTRUCTURE.md` §5a–5b](KUBERNETES_INFRASTRUCTURE.md). The original
+developers are not making this change — it is documented for B21 to action when ready.
 
 ---
 
