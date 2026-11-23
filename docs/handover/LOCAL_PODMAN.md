@@ -109,8 +109,28 @@ worker log markers: `start carbonara-run` → `end carbonara-run` →
   rebuild + relaunch: re-run `launch-local-dev.sh` (omit `SKIP_BUILD`).
 - **Carbonara wrapper scripts** (`infra/carbonara/*.py`): set the `CARBONARA_*_MOUNT` vars so
   the host copies overlay the baked ones — no image rebuild needed.
-- **Carbonara engine (C++/Python in the fork):** requires rebuilding the worker image (see
-  `DEVELOPER_GUIDE.md`); the engine source is the external fork, not this repo.
+- **Carbonara engine (C++/Python in the fork):** requires rebuilding the worker image with
+  `infra/carbonara/build-worker-images.sh` (see `DEVELOPER_GUIDE.md` §5); the engine source
+  is the external fork, not this repo.
+
+---
+
+## 6a. Running the AutoMD-SAXS worker locally
+
+AutoMD-SAXS is **not** a Kubernetes workload (see `AUTOMD_SAXS_FUTURE_K8S.md`) but runs
+locally. It uses the **same** host stack; the worker invokes the committed shim
+`infra/automd-saxs/automd-saxs-run` (documented in `apps/worker/AUTOMD_SAXS_RUN.md`), which
+runs the `automd-saxs` CLI inside the AutoMD-SAXS runtime image. Launch it with the
+committed reference launcher:
+
+```bash
+WORKER_ENV=/path/to/worker.env BACKEND_ENV=/path/to/backend.env \
+AUTOMD_SAXS_IMAGE=localhost/bilbomd-automd-saxs:dev AUTOMD_SAXS_GPU=1 \
+infra/local-dev/launch-automd-saxs-local.sh      # AUTOMD_SAXS_GPU=0 for CPU
+```
+
+A GPU is required for `AUTOMD_SAXS_GPU=1`; use `0` for a CPU-only (slow) smoke test. The
+AutoMD-SAXS env keys are documented in `infra/local-dev/carbonara-dev.env.example`.
 
 ---
 

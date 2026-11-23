@@ -1,0 +1,5 @@
+FROM localhost/bilbomd-worker:updated-carbonara-20260929
+COPY --chown=bilbo:bilbomd worker-dist /app/dist
+COPY carbonara_bilbomd_runner_refined.py /opt/carbonara/carbonara_bilbomd_runner_refined.py
+COPY mdbs-dist /tmp/mdbs-dist
+RUN set -e; d=$(find /app/node_modules/.pnpm -path "*@bilbomd+mongodb-schema*/node_modules/@bilbomd/mongodb-schema/dist" -type d | head -1);     echo "worker mongodb-schema dist: $d"; cp -r /tmp/mdbs-dist/* "$d/"; rm -rf /tmp/mdbs-dist

@@ -63,7 +63,7 @@ The engine (`~/carbonara-pseudoWaxsis`) is the one irreplaceable, un-hosted asse
 2. **Record the exact commit** the deployed image was built from, in
    `infra/carbonara/README.md` and the build script, so the image is reproducible.
 3. **Upstream the fixes.** The buffer-overflow fix is genuinely upstream-relevant (a bug
-   report is already drafted — see `carbonara_generate_structure_bug_report.txt`). Offer
+   report is already drafted — see `docs/carbonara/carbonara_generate_structure_bug_report.txt`). Offer
    the fail-loud guard too. Keep B21-specific choices (feature-F defaults) as a fork branch.
 4. **Pin the engine in the build** (replace `git clone <upstream>` + manual copy with a
    pinned clone of the Diamond fork at a recorded commit).

@@ -1,0 +1,4 @@
+FROM localhost/bilbomd-backend:updated-carbonara-20260921
+COPY backend-dist /app/dist
+COPY --chown=bilbo:bilbomd mdbs-dist /tmp/mdbs-dist
+RUN set -e; d=$(find /app/node_modules/.pnpm -path "*@bilbomd+mongodb-schema*/node_modules/@bilbomd/mongodb-schema/dist" -type d | head -1);     echo "backend mongodb-schema dist: $d"; cp -r /tmp/mdbs-dist/* "$d/"; rm -rf /tmp/mdbs-dist

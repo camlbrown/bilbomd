@@ -1,0 +1,95 @@
+Carbonara bug report: buffer overflow in generate_structure on long output paths
+================================================================================
+Component : Carbonara C++ engine
+File      : src/Flexible_generator.cpp  (builds the `generate_structure` binary)
+Severity  : High (silent, wrong scientific result — not a crash the user sees)
+Found     : 2026-09-25, while deploying Carbonara in a Kubernetes environment
+
+
+SUMMARY
+-------
+`generate_structure` writes its per-repeat output filename into a fixed 100-byte
+stack buffer. When the output path passed as argv[3] is longer than ~100 bytes,
+the very first strcpy overflows the buffer and glibc's _FORTIFY_SOURCE aborts the
+process (SIGABRT, exit 134) before any structure file is written.
+
+Because this binary is called (via CarbonaraDataTools.generate_random_structures)
+by the auto-flexible-linker selector, and the calling Python captures the
+subprocess output WITHOUT checking its return code, the failure is completely
+silent. The downstream sheet-safety check then sees zero perturbed structures,
+concludes that no linker breaks any beta-sheet bond, and therefore marks EVERY
+linker as flexible.
+
+Net effect: on systems with long working-directory paths, the automatic flexible
+region detection returns essentially all linkers (e.g. 52 of 82) instead of the
+correct small sheet-safe subset (e.g. 4). No error is reported anywhere.
+
+
+THE OFFENDING CODE (src/Flexible_generator.cpp, in the per-repeat write loop)
+----------------------------------------------------------------------------
+    char outputname[100];
+    strcpy(outputname, argv[3]);
+    strcat(outputname, "_");
+    std::string tempStr = ss.str();
+    const char* str = tempStr.c_str();
+    strcat(outputname, str);
+    strcat(outputname, ".dat");
+    molcp.writeMoleculeToFile(outputname);
+
+argv[3] is the output path prefix (e.g. <workdir>/rand_structures/section_<N>).
+If that prefix alone is >= 100 bytes, strcpy already overflows outputname[100].
+
+
+WHY IT IS ENVIRONMENT / PATH DEPENDENT
+--------------------------------------
+It only manifests when the output path is long. Examples:
+
+  Short path (fine):  /job/work/rand_structures/section_45              (~36 chars)
+  Long  path (fails): /bilbomd/uploads/carbonara_autoflex/
+                      a07cfba0-ff4f-455c-b0ad-83ba70b2d829/work/
+                      rand_structures/section_45                        (~105 chars)
+
+So it works on a laptop / short scratch path and fails only when the job runs
+under a deep directory (containers, shared storage with UUID job dirs, etc.).
+Nothing about the structure, SAXS data, or parameters matters — only path length.
+
+
+REPRODUCTION
+------------
+1. Prepare a fingerPrint1.dat + coordinates1.dat (any multi-chain structure).
+2. Call the binary with a long output prefix (>= ~100 chars):
+
+   ./build/bin/generate_structure fingerPrint1.dat coordinates1.dat \
+       /some/very/long/deep/path/.../rand_structures/section_45 45
+
+   Result: "*** buffer overflow detected ***: terminated", exit 134, no files.
+
+   With a short output prefix (e.g. /tmp/section_45) it exits 0 and writes the
+   expected section_45_*.dat files.
+
+
+FIX
+---
+Replace the fixed buffer + strcpy/strcat with a std::string so the filename grows
+to whatever length is needed:
+
+    std::string outputname = std::string(argv[3]) + "_" + ss.str() + ".dat";
+    molcp.writeMoleculeToFile(outputname.c_str());
+
+(writeMoleculeToFile takes a const char*, so .c_str() is a drop-in.)
+
+Verified: after rebuilding generate_structure, the same long-path invocation
+exits 0 and writes all section_*.dat files, and the auto-flex selector returns
+the correct sheet-safe subset (4 instead of 52) regardless of path length.
+
+
+SUGGESTED HARDENING (optional, in CarbonaraDataTools.py)
+--------------------------------------------------------
+generate_random_structures() calls the binary with
+  subprocess.run([...], capture_output=True, text=True)
+but never inspects the result. Checking result.returncode (and/or asserting the
+expected output files exist) would turn this class of failure into a loud error
+instead of a silently wrong flexible-region selection.
+
+Other call sites that build filenames from argv paths via fixed char buffers are
+worth auditing for the same overflow pattern.

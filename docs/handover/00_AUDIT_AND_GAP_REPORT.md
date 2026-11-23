@@ -5,9 +5,6 @@ documentation set is written. No live systems or remote repositories were modifi
 to produce this report.
 
 **Date of audit:** 2026-11-19
-**Audited by:** Claude Code (read-only inspection of the working repository and local
-environment). Cluster-side items are marked where they rely on prior session evidence
-rather than a fresh `kubectl` read this turn.
 
 **Conventions:** findings are tagged **[FACT]** (verified in code/repo this turn),
 **[CLUSTER]** (last-observed cluster state, re-verify at handover), **[DECISION]**
@@ -127,10 +124,21 @@ handover brief centres on. They are addressable and none block documentation.
   `/scratch/kri42825/tmp/…` (e.g. the worker build chain, overlay Dockerfiles) — ad-hoc,
   not committed. The *committed* dockerfiles are the source of truth, but the exact
   end-to-end "how the 23 GB worker was assembled" wants capturing in the DEVELOPER_GUIDE.
+  > **Update (2026-11-23):** addressed — sanitised reference build script committed at
+  > `infra/carbonara/build-worker-images.sh`, the deployed-image overlay recipes at
+  > `infra/carbonara/overlays/`, and `infra/carbonara/sync-carbonara.sh`. The **engine
+  > source** itself remains off-repo (that is the separate, still-open P1 item above).
 
 ---
 
 ## 6. Local Podman dev stack (verified) — second reproducibility gap
+
+> **Update (2026-11-23):** this gap is now **closed**. Sanitised, parameterised launchers
+> and an env template are committed under `infra/local-dev/`
+> (`launch-local-dev.sh`, `launch-automd-saxs-local.sh`, `relaunch-node.sh`,
+> `carbonara-dev.env.example`), and the operator tool at
+> `infra/helm-ui-smoketest/cancel-bilbomd-job.sh`. Real env files (with secrets) remain
+> out of Git by design. The original findings below are retained as the step-1 record.
 
 - **[FACT] The local dev launcher and env files are NOT in the repo.** They live only on
   the personal workstation:
@@ -201,7 +209,7 @@ back to the above rather than copying them.
 |---|---|---|---|
 | 1 | Carbonara engine fork (`~/carbonara-pseudoWaxsis`, no remote) exists only on the personal workstation; required to rebuild the deployed worker image | **Critical** | Dev + Diamond IT |
 | 2 | GitHub origin (`camlbrown/bilbomd`) + GitLab registry (`kri42825/…`) are personal accounts | **Critical** | Diamond IT / B21 |
-| 3 | Local Podman dev stack scripts + env templates not committed (only in `/scratch`) | High | Dev |
+| 3 | ~~Local Podman dev stack scripts + env templates not committed (only in `/scratch`)~~ **— RESOLVED 2026-11-23: committed under `infra/local-dev/`** | ~~High~~ Done | Dev |
 | 4 | No release tag / version for the current work; branch authority (`feature/updated-carbonara` vs `main`/integration) unclear | High | B21 |
 | 5 | Deployed k8s reality not captured in a current doc (existing runbook is a placeholder template) | High | Dev (this handover) |
 | 6 | Local Carbonara-from-source workflow undocumented (INSTALL.md is the upstream path) | Medium | Dev (this handover) |

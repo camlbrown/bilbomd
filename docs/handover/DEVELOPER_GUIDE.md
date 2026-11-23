@@ -113,10 +113,17 @@ podman build -f <repo>/infra/carbonara/bilbomd-worker-carbonara.dockerfile \
 UI + backend are single Dockerfiles (`apps/ui/bilbomd-ui.dockerfile`,
 `apps/backend/bilbomd-backend.dockerfile`).
 
+A committed **reference build script** runs this whole chain + backend + UI:
+`infra/carbonara/build-worker-images.sh` (parameterised via `REPO`/`WT`/`CB`/`TAG`/`REGISTRY`;
+see its header). And `infra/carbonara/sync-carbonara.sh` is a read-only report of how a fresh
+upstream Carbonara differs from the image source + our wrappers (run it before an
+upstream merge — §8).
+
 **Thin overlay pattern** (used repeatedly this project for fast iteration): for a change
 that only touches the worker dist or a wrapper, build a tiny image `FROM` the last full
-worker tag that `COPY`s the changed files — avoids a full 23 GB rebuild. Example overlays
-are in the git history (e.g. the autoflex/E2BIG/results fixes).
+worker tag that `COPY`s the changed files — avoids a full 23 GB rebuild. The exact recipes
+that built the currently-deployed `updated-carbonara-20261027` images are committed as a
+reference in **`infra/carbonara/overlays/`** (worker/backend/ui + README).
 
 > **Reproducibility (P1):** record the exact engine-fork commit per image tag. Today the
 > engine is cloned/copied ad hoc from `~/carbonara-pseudoWaxsis`; pin it to the durable
@@ -158,4 +165,5 @@ are in the git history (e.g. the autoflex/E2BIG/results fixes).
 `docs/carbonara/UPSTREAM_REBASE_FINDINGS.md`; merge via a controlled rebase of the
 canonical branch. The Carbonara **engine** fork tracks the Prior-Lab upstream separately
 (rebase there, then rebuild the worker image). Upstream the generic engine fixes (a bug
-report for the buffer-overflow fix is drafted in `carbonara_generate_structure_bug_report.txt`).
+report for the buffer-overflow fix is committed at
+`docs/carbonara/carbonara_generate_structure_bug_report.txt`).
