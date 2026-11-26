@@ -6,6 +6,14 @@ to produce this report.
 
 **Date of audit:** 2026-11-19
 
+> **Update (2026-11-26):** this is the original starting-state audit, kept as the record.
+> Several gaps noted below have since been **addressed** — the local Podman dev stack and
+> image build/overlay scripts are now committed (`infra/local-dev/`, `infra/carbonara/`),
+> and the source repo, Carbonara engine fork and deployed images are preserved as offline
+> bundles/tarballs for handover. For the **current** state see
+> [`HANDOVER_COMPLETE_SUMMARY.md`](HANDOVER_COMPLETE_SUMMARY.md). The remaining open items
+> are the B21 ownership/persistence/access **decisions**.
+
 **Conventions:** findings are tagged **[FACT]** (verified in code/repo this turn),
 **[CLUSTER]** (last-observed cluster state, re-verify at handover), **[DECISION]**
 (needs B21/IT input) or **[REC]** (recommendation).
