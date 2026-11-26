@@ -152,6 +152,7 @@ project never depends on one person again.
 | Application source + chart + docs | This Git repo (branch `feature/updated-carbonara`) | A full clone has everything here |
 | **Carbonara engine fork** | Handover backup folder (bundle + tarball + README) | **The one thing not in the repo** — host it (§2/§4b) |
 | Container images (live) | `gitlab.diamond.ac.uk:5050/<…>/bilbomd/{ui,backend,worker}:updated-carbonara-20261027` | Currently a personal namespace — move per §4a. Rebuildable from source + engine if needed |
+| Container images (offline tarballs) | Handover storage, `HANDOVER_images/` (gzipped `podman save`, ~12 GB total) | `podman load` + re-push to a Diamond registry; load/re-push commands in that folder's `README.txt` |
 | Handover documentation | `docs/handover/` (this folder) | Operate, deploy, develop, troubleshoot, decisions |
 | Upstream bug report | `docs/carbonara/carbonara_generate_structure_bug_report.txt` | Offer the buffer-overflow fix back to Prior-Lab |
 | Tutorial videos | (provided separately by the developer) | Host durably + link from `USER_GUIDE.md` |
