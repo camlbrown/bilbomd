@@ -35,6 +35,7 @@ Living list for maintainers. Priorities: **P1** (address before/at production ha
 | T6 | P3 | **`helm upgrade` reuses old image tag** | Plain `helm upgrade .` has reused the deployed tag; must pass `--set *.image.tag` | Investigate values precedence / use `--reset-values`; documented in deploy guide | Dev |
 | T7 | P3 | **Worker image is ~23 GB** | Slow pulls; `pullPolicy: IfNotPresent` used to avoid re-pull | Slim the image (multi-stage, prune build deps) | Dev |
 | T8 | P3 | **Generic k8s runbook is placeholder-only** | `docs/k8s/K8S_DEPLOYMENT_RUNBOOK.md` predates the real deploy | Superseded by `docs/handover/KUBERNETES_DEPLOYMENT.md`; mark old one | Dev |
+| T10 | **P1** | **Secrets in Git history** | Old committed env files (`infra/.env-hyperion.dev`, `.env.development`, `.env.production`) left real JWT signing secrets + a Mongo password in history on all branches incl. `main` (current tree is clean). | **Keep the repo PRIVATE**; rotate any still-live values (esp. the deployed `bilbomd-secrets`). History scrub (BFG/git-filter-repo) optional after rotation. See `TAKEOVER_START_HERE.md` §2a | B21 + Dev |
 | T9 | P3 | **Loose untracked notes remain** | `docs/k8s/DEPLOY_MEETING_HANDOFF.txt`, `infra/automd-saxs/DEMO_IMAGE_RECOVERY.txt`, `new_carbonara_notes_CLAUDE.md`, `CLAUDE_handoff.md`. (The upstream bug report has since been committed at `docs/carbonara/carbonara_generate_structure_bug_report.txt`.) | Fold useful facts into handover docs, then remove (per user) | Dev |
 
 ---

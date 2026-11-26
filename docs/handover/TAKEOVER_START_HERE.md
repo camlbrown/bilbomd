@@ -56,6 +56,27 @@ copy safe (it is the only authoritative source).
 
 ---
 
+## 2a. 🔐 SECURITY — keep this repository PRIVATE
+
+The Git **history** contains real secret values from old committed environment files
+(`infra/.env-hyperion.dev`, `.env.development`, `.env.production` — long since untracked,
+but history retains them): JWT signing secrets and a MongoDB password. The current working
+tree is clean; the exposure is in history only.
+
+**Therefore:**
+- **Do NOT make this repository public** (on GitHub or anywhere). Keep it private; share it
+  with new maintainers via collaborator access or a private Diamond repo, and via the
+  offline handover bundle (kept on access-controlled storage, not a public link).
+- **Rotate any of these secrets that are still live.** In particular, if the deployed
+  `bilbomd-secrets` on B21 reuses any historical JWT secret or Mongo password, rotate it
+  (recreate the Secret — see [`KUBERNETES_DEPLOYMENT.md`](KUBERNETES_DEPLOYMENT.md) §5 — then
+  `kubectl -n b21-beamline rollout restart deploy/bilbomd-backend deploy/bilbomd-worker`).
+- Rotation is the correct mitigation. Rewriting history to purge the secrets is possible
+  (git-filter-repo / BFG) but messy on a fork with shared `main` history — optional, not
+  required once the values are rotated.
+
+---
+
 ## 3. Keeping it running (you don't need to change anything to operate it)
 
 - **See/use the UI:** there is no public URL yet — access is via a port-forward.
