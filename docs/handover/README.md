@@ -16,12 +16,18 @@ British English throughout. Facts are marked **[FACT]** (verified in code/cluste
 guide matches what you need to do (§6 at the bottom points you to the right one). Each doc
 is self-contained and cross-links the others, so you don't have to read them in order.
 
+> **📌 Inheriting this project / taking over from the original developer?**
+> Start with **[`TAKEOVER_START_HERE.md`](TAKEOVER_START_HERE.md)** — a self-contained
+> takeover plan (what's running, the one urgent action, and the decisions to make). Come
+> back here for the detailed reference guides.
+
 ---
 
 ## Document index
 
 | # | Doc | What it covers | Status |
 |---|---|---|---|
+| ★ | [`TAKEOVER_START_HERE.md`](TAKEOVER_START_HERE.md) | **New maintainer? Start here** — takeover plan, urgent action, decisions | ✅ written |
 | 0 | [`00_AUDIT_AND_GAP_REPORT.md`](00_AUDIT_AND_GAP_REPORT.md) | Read-only audit: verified facts, gaps, risks, decisions | ✅ written |
 | 1 | this `README.md` | Overview, architecture, job lifecycle, index | ✅ written |
 | 2 | [`USER_GUIDE.md`](USER_GUIDE.md) | Workflows (monomer/multimer/mixture), inputs, outputs, interpretation | ✅ written |
