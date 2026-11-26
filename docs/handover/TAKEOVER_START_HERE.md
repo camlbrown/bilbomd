@@ -56,24 +56,28 @@ copy safe (it is the only authoritative source).
 
 ---
 
-## 2a. 🔐 SECURITY — keep this repository PRIVATE
+## 2a. 🔐 SECURITY — live-secret hygiene (the repo is a public fork, by design)
 
-The Git **history** contains real secret values from old committed environment files
-(`infra/.env-hyperion.dev`, `.env.development`, `.env.production` — long since untracked,
-but history retains them): JWT signing secrets and a MongoDB password. The current working
-tree is clean; the exposure is in history only.
+This repository is a **public fork of the public upstream `bl1231/bilbomd`** — that is
+normal and expected. (GitHub does not allow making a public fork private via settings; you
+would have to duplicate it into a new standalone private repo. You do **not** need to.)
 
-**Therefore:**
-- **Do NOT make this repository public** (on GitHub or anywhere). Keep it private; share it
-  with new maintainers via collaborator access or a private Diamond repo, and via the
-  offline handover bundle (kept on access-controlled storage, not a public link).
-- **Rotate any of these secrets that are still live.** In particular, if the deployed
-  `bilbomd-secrets` on B21 reuses any historical JWT secret or Mongo password, rotate it
-  (recreate the Secret — see [`KUBERNETES_DEPLOYMENT.md`](KUBERNETES_DEPLOYMENT.md) §5 — then
-  `kubectl -n b21-beamline rollout restart deploy/bilbomd-backend deploy/bilbomd-worker`).
-- Rotation is the correct mitigation. Rewriting history to purge the secrets is possible
-  (git-filter-repo / BFG) but messy on a fork with shared `main` history — optional, not
-  required once the values are rotated.
+Its Git **history** contains some secret-looking values in old environment files
+(`.env.development`, `.env.production`, `infra/.env-hyperion.dev`). These were **inherited
+from the long-public upstream history** — they have been world-readable on `bl1231/bilbomd`
+regardless, so privatising this fork would not change anything. The current working tree is
+clean (those files are untracked now).
+
+**The only control that matters:** make sure the **deployed B21 secrets are unique**, not
+reused from those public values.
+- Confirm `bilbomd-secrets` (`ACCESS_TOKEN_SECRET`, `REFRESH_TOKEN_SECRET`, `SESSION_SECRET`,
+  `MONGO_PASSWORD`, `HASH_IP_SALT`) were generated fresh for B21. If `bilbomd-secrets` was
+  created with its own generated values, you are already fine.
+- **If any live value matches a historical one → rotate it**: recreate the Secret (see
+  [`KUBERNETES_DEPLOYMENT.md`](KUBERNETES_DEPLOYMENT.md) §5) then
+  `kubectl -n b21-beamline rollout restart deploy/bilbomd-backend deploy/bilbomd-worker`.
+
+No need to privatise the fork or rewrite history — unique live secrets are the whole fix.
 
 ---
 
