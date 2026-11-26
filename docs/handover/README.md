@@ -28,6 +28,7 @@ is self-contained and cross-links the others, so you don't have to read them in 
 | # | Doc | What it covers | Status |
 |---|---|---|---|
 | ★ | [`TAKEOVER_START_HERE.md`](TAKEOVER_START_HERE.md) | **New maintainer? Start here** — takeover plan, urgent action, decisions | ✅ written |
+| ★ | [`HANDOVER_COMPLETE_SUMMARY.md`](HANDOVER_COMPLETE_SUMMARY.md) | One-page close-out: delivered / secured / outstanding decisions / sign-off | ✅ written |
 | 0 | [`00_AUDIT_AND_GAP_REPORT.md`](00_AUDIT_AND_GAP_REPORT.md) | Read-only audit: verified facts, gaps, risks, decisions | ✅ written |
 | 1 | this `README.md` | Overview, architecture, job lifecycle, index | ✅ written |
 | 2 | [`USER_GUIDE.md`](USER_GUIDE.md) | Workflows (monomer/multimer/mixture), inputs, outputs, interpretation | ✅ written |
