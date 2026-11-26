@@ -123,6 +123,9 @@ error. Inspect the top models in the 3D viewer.
 
 ## 8. Tutorials
 
-Video walkthroughs of the monomer, multimer and mixture workflows have been recorded by the
-developer. **[DECISION/REC]** host these at a durable Diamond location and link them here;
-until then they are external to this repo. (Placeholders — fill in at handover.)
+Video walkthroughs of the monomer, multimer and mixture workflows have been recorded and
+hosted. Links:
+
+- Monomer / multimer / mixture walkthroughs: **`<INSERT HOSTED VIDEO LINK(S)>`**
+
+(If the hosting location moves, update the link(s) above.)

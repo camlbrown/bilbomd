@@ -14,8 +14,8 @@ through this. **Do not mark a test passed unless it was run and observed.** Stat
 
 | # | Item | How to verify | Evidence/notes | Status |
 |---|---|---|---|---|
-| 1 | Clean clone from a Diamond-owned source | `REPOSITORY_OWNERSHIP.md` §7 on a fresh account | Blocked until source is re-homed (D1) | ⛔ |
-| 2 | Engine fork clonable from a durable home | clone the Diamond Carbonara fork at the recorded commit | Blocked until engine fork is hosted (D2/T2) | ⛔ |
+| 1 | Clean clone from a Diamond-owned source | `REPOSITORY_OWNERSHIP.md` §7 on a fresh account | Repo is publicly clonable from GitHub + offline `bilbomd-app-repo.bundle` on handover storage; a **Diamond-owned** home still pending (D1) | ⛔ |
+| 2 | Engine fork clonable from a durable home | clone the Diamond Carbonara fork at the recorded commit | Offline `carbonara-engine-fork.bundle` exists on handover storage (restorable now); a **durable Diamond home** still pending (D2/T2) | ⛔ |
 | 3 | Local Podman install + smoke test | `LOCAL_PODMAN.md` §2–5; run a small Carbonara monomer | committed stack `infra/local-dev/` | ⬜ |
 | 4 | Worker/UI/backend images rebuildable | `DEVELOPER_GUIDE.md` §5 build chain | recipes committed; engine source external (T2) | ⬜ |
 | 5 | k8s deploy/upgrade | `KUBERNETES_DEPLOYMENT.md` §2; `helm upgrade … --set` | release `bilbomd-ui` rev 19 live on `updated-carbonara-20261027` | ✅ (observed 2026-11-19) |
